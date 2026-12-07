@@ -1,0 +1,156 @@
+[
+    {
+        "id": 1,
+        "title": "Drama",
+        "slug": "drama",
+        "createdAt": "2023-01-30T04:42:11.000Z",
+        "updatedAt": "2023-01-30T04:42:11.000Z"
+    },
+    {
+        "id": 2,
+        "title": "Musik",
+        "slug": "musik",
+        "createdAt": "2023-01-30T04:42:26.000Z",
+        "updatedAt": "2023-01-30T04:42:26.000Z"
+    },
+    {
+        "id": 3,
+        "title": "Thriller",
+        "slug": "thriller",
+        "createdAt": "2023-01-30T04:43:18.000Z",
+        "updatedAt": "2023-01-30T04:43:18.000Z"
+    },
+    {
+        "id": 4,
+        "title": "Børne - Familiefilm",
+        "slug": "boerne-familiefilm",
+        "createdAt": "2023-01-30T04:43:34.000Z",
+        "updatedAt": "2023-01-30T04:43:34.000Z"
+    },
+    {
+        "id": 5,
+        "title": "Science fiction",
+        "slug": "science-fiction",
+        "createdAt": "2023-01-30T04:43:48.000Z",
+        "updatedAt": "2023-01-30T04:43:48.000Z"
+    },
+    {
+        "id": 6,
+        "title": "Komedie",
+        "slug": "komedie",
+        "createdAt": "2023-01-30T04:44:03.000Z",
+        "updatedAt": "2023-01-30T04:44:03.000Z"
+    },
+    {
+        "id": 7,
+        "title": "Action",
+        "slug": "action",
+        "createdAt": "2023-01-30T04:44:14.000Z",
+        "updatedAt": "2023-01-30T04:44:14.000Z"
+    },
+    {
+        "id": 8,
+        "title": "Western",
+        "slug": "western",
+        "createdAt": "2023-01-30T04:44:24.000Z",
+        "updatedAt": "2023-01-30T04:44:24.000Z"
+    },
+    {
+        "id": 9,
+        "title": "Adventure",
+        "slug": "adventure",
+        "createdAt": "2023-01-30T04:44:36.000Z",
+        "updatedAt": "2023-01-30T04:44:36.000Z"
+    },
+    {
+        "id": 10,
+        "title": "Walt Disney - Pixar",
+        "slug": "walt-disney",
+        "createdAt": "2023-01-30T04:44:51.000Z",
+        "updatedAt": "2023-01-30T04:44:51.000Z"
+    },
+    {
+        "id": 11,
+        "title": "Danske film",
+        "slug": "danske-film",
+        "createdAt": "2023-01-30T04:45:03.000Z",
+        "updatedAt": "2023-01-30T04:45:03.000Z"
+    },
+    {
+        "id": 12,
+        "title": "Gysere",
+        "slug": "gysere",
+        "createdAt": "2023-01-30T04:45:13.000Z",
+        "updatedAt": "2023-01-30T04:45:13.000Z"
+    },
+    {
+        "id": 13,
+        "title": "Romantik",
+        "slug": "romantik",
+        "createdAt": "2023-01-30T04:45:25.000Z",
+        "updatedAt": "2023-01-30T04:45:25.000Z"
+    },
+    {
+        "id": 14,
+        "title": "Vintage",
+        "slug": "vintage",
+        "createdAt": "2023-01-30T04:45:36.000Z",
+        "updatedAt": "2023-01-30T04:45:36.000Z"
+    },
+    {
+        "id": 15,
+        "title": "Agent 007",
+        "slug": "agent-007",
+        "createdAt": "2023-01-30T04:45:48.000Z",
+        "updatedAt": "2023-01-30T04:45:48.000Z"
+    },
+    {
+        "id": 16,
+        "title": "Krigsfilm",
+        "slug": "krigsfilm",
+        "createdAt": "2023-01-30T04:46:00.000Z",
+        "updatedAt": "2023-01-30T04:46:00.000Z"
+    },
+    {
+        "id": 17,
+        "title": "Dokumentar",
+        "slug": "dokumentar",
+        "createdAt": "2023-01-30T04:46:10.000Z",
+        "updatedAt": "2023-01-30T04:46:10.000Z"
+    },
+    {
+        "id": 18,
+        "title": "Krimi - Thriller",
+        "slug": "krimi-thriller",
+        "createdAt": "2023-01-30T04:46:33.000Z",
+        "updatedAt": "2023-01-30T04:46:33.000Z"
+    },
+    {
+        "id": 19,
+        "title": "Store Filmplakater",
+        "slug": "store-filmplakater",
+        "createdAt": "2023-01-30T04:46:53.000Z",
+        "updatedAt": "2023-01-30T04:46:53.000Z"
+    },
+    {
+        "id": 20,
+        "title": "Karatefilm",
+        "slug": "karatefilm",
+        "createdAt": "2023-01-30T04:47:04.000Z",
+        "updatedAt": "2023-01-30T04:47:04.000Z"
+    },
+    {
+        "id": 22,
+        "title": "Marvel - DC Comics",
+        "slug": "marvel-dc-comics",
+        "createdAt": "2023-01-30T04:53:14.000Z",
+        "updatedAt": "2023-01-30T04:53:14.000Z"
+    },
+    {
+        "id": 23,
+        "title": "Film Programmer",
+        "slug": "film-programmer",
+        "createdAt": "2023-01-30T04:55:28.000Z",
+        "updatedAt": "2023-01-30T04:55:28.000Z"
+    }
+]

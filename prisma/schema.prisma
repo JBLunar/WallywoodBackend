@@ -1,0 +1,152 @@
+// Wallywood – Prisma schema
+// Modellerne tilføjes ud fra SQL-diagrammet
+
+// Genererer Prisma Client ind i src/generated/prisma
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// SQLite som database (adressen ligger i prisma.config.ts / .env)
+datasource db {
+  provider = "sqlite"
+}
+
+// ---------------------------------------------------------------------
+// ROLLER – fast liste over tilladte roller (fra diagrammet: role = enum)
+// user.json bruger både "ADMIN" og "USER"
+// ---------------------------------------------------------------------
+enum Role {
+  ADMIN
+  USER
+}
+
+// ---------------------------------------------------------------------
+// USERS – brugere af webshoppen
+// Felterne følger SQL-diagrammet + refreshToken (til bonusopgaven)
+// ---------------------------------------------------------------------
+model User {
+  id           Int      @id @default(autoincrement()) // primary key – tæller automatisk op
+  firstname    String                                 // fornavn
+  lastname     String                                 // efternavn
+  email        String   @unique                       // email – må kun bruges én gang (login!)
+  password     String                                 // HASHET password (bcrypt) – aldrig klartekst
+  role         Role     @default(USER)                // rolle – nye brugere bliver USER
+  isActive     Boolean  @default(false)               // må brugeren logge ind?
+  createdAt    DateTime @default(now())               // oprettelsestidspunkt – sættes automatisk
+
+  // Ikke i diagrammet – tilføjet til bonusopgaven (refresh tokens)
+  // ? = valgfri: tom (null) indtil brugeren logger ind, og igen efter logout
+  refreshToken String?
+
+  // Relationer: én bruger kan have MANGE kurvlinjer og MANGE bedømmelser
+  cartlines    CartLine[]
+  ratings      UserRating[]
+
+  // Tabellen skal hedde users i databasen
+  @@map("users")
+}
+
+// ---------------------------------------------------------------------
+// GENRES – filmgenrer, fx Drama, Action, Komedie
+// ---------------------------------------------------------------------
+model Genre {
+  id        Int      @id @default(autoincrement()) // primary key
+  title     String                                 // genrens navn, fx "Drama"
+  slug      String   @unique                       // URL-venligt navn, fx "drama" (unikt)
+  createdAt DateTime @default(now())               // sættes ÉN gang, når genren oprettes
+  updatedAt DateTime @updatedAt                    // opdateres AUTOMATISK hver gang genren ændres
+
+  // Relation: én genre kan høre til MANGE plakater (via genrePosterRel)
+  posters   GenrePosterRel[]
+
+  // Tabellen skal hedde genres i databasen
+  @@map("genres")
+}
+
+// ---------------------------------------------------------------------
+// POSTERS – filmplakater, som webshoppen sælger
+// ---------------------------------------------------------------------
+model Poster {
+  id          Int      @id @default(autoincrement()) // primary key
+  name        String                                 // plakatens titel, fx "Star Wars: The Rise of Skywalker"
+  slug        String                                 // URL-venligt navn
+                                                     // (IKKE @unique: flere plakater i poster.json har en tom slug "")
+  description String                                 // beskrivelse ("text" i diagrammet – i SQLite er tekst bare String)
+  image       String                                 // URL til billedet
+  width       Int                                    // bredde i cm
+  height      Int                                    // højde i cm
+  price       Decimal                                // pris – Decimal fordi penge skal være PRÆCISE
+  stock       Int                                    // antal på lager
+  createdAt   DateTime @default(now())               // sættes ÉN gang ved oprettelse
+  updatedAt   DateTime @updatedAt                    // opdateres automatisk ved hver ændring
+
+  // Relation: én plakat kan have MANGE genrer (via genrePosterRel)
+  genres      GenrePosterRel[]
+  // Relationer: én plakat kan ligge i MANGE kurve og have MANGE bedømmelser
+  cartlines   CartLine[]
+  ratings     UserRating[]
+
+  // Tabellen skal hedde posters i databasen
+  @@map("posters")
+}
+
+// ---------------------------------------------------------------------
+// GENRE <-> POSTER – "lim-tabellen" der laver MANGE-TIL-MANGE relationen
+// Hver række siger: "denne plakat har denne genre"
+//   genres ──< genrePosterRel >── posters
+// ---------------------------------------------------------------------
+model GenrePosterRel {
+  genreId  Int // foreign key → genres.id
+  posterId Int // foreign key → posters.id
+
+  // Relationerne – onDelete: Cascade = slettes en genre/plakat,
+  // forsvinder dens koblinger automatisk med (de giver ingen mening uden den)
+  genre    Genre  @relation(fields: [genreId], references: [id], onDelete: Cascade)
+  poster   Poster @relation(fields: [posterId], references: [id], onDelete: Cascade)
+
+  // COMPOSITE KEY: der er intet id – KOMBINATIONEN af genreId + posterId er unik
+  // (samme genre + plakat kan ikke stå der to gange)
+  @@id([genreId, posterId])
+
+  // Tabellen skal hedde genrePosterRel i databasen
+  @@map("genrePosterRel")
+}
+
+// ---------------------------------------------------------------------
+// CARTLINES – linjer i en brugers indkøbskurv, fx "2 × Star Wars"
+//   users ──< cartlines >── posters   (én-til-mange fra begge sider)
+// ---------------------------------------------------------------------
+model CartLine {
+  id        Int      @id @default(autoincrement()) // primary key
+  userId    Int                                    // foreign key → users.id (HVIS kurv)
+  posterId  Int                                    // foreign key → posters.id (HVILKEN plakat)
+  quantity  Int                                    // antal styk
+  createdAt DateTime @default(now())               // hvornår den blev lagt i kurven
+
+  // onDelete: Cascade = slettes brugeren eller plakaten, slettes kurvlinjen med
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  poster    Poster   @relation(fields: [posterId], references: [id], onDelete: Cascade)
+
+  // Tabellen skal hedde cartlines i databasen
+  @@map("cartlines")
+}
+
+// ---------------------------------------------------------------------
+// USERRATINGS – en brugers bedømmelse af en plakat, fx 4 stjerner
+//   users ──< userRatings >── posters
+// ---------------------------------------------------------------------
+model UserRating {
+  id        Int      @id @default(autoincrement()) // primary key
+  userId    Int                                    // foreign key → users.id (HVEM bedømte)
+  posterId  Int                                    // foreign key → posters.id (HVAD blev bedømt)
+  numStars  Int                                    // antal stjerner
+  createdAt DateTime @default(now())               // hvornår bedømmelsen blev givet
+
+  // onDelete: Cascade = slettes brugeren eller plakaten, slettes bedømmelsen med
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  poster    Poster   @relation(fields: [posterId], references: [id], onDelete: Cascade)
+
+  // Tabellen skal hedde userRatings i databasen
+  @@map("userRatings")
+}

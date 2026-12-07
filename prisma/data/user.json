@@ -1,0 +1,20 @@
+[
+    {
+        "id": 1,
+        "firstname": "Admin",
+        "lastname": "Admin",
+        "email": "info@webudvikler.dk",
+        "password": "password",
+        "role": "ADMIN",
+        "isActive": true
+    },
+    {
+        "id": 2,
+        "firstname": "Testbruger",
+        "lastname": "",
+        "email": "alm@webudvikler.dk",
+        "password": "password",
+        "role": "USER",
+        "isActive": true
+    }
+]

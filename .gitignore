@@ -1,0 +1,10 @@
+# Pakker – installeres med npm install
+node_modules
+# Hemmeligheder (database-sti, JWT-nøgler) – må ALDRIG på GitHub
+.env
+# SQLite-databasen – den er lokal for hver udvikler (genskabes med migrate + seed)
+wallywood.db
+# Prisma Client genereres automatisk – skal ikke med på GitHub
+src/generated
+# Det byggede JavaScript (npm run build)
+dist
