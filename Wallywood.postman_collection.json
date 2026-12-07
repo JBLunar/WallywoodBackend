@@ -1,0 +1,1037 @@
+{
+  "info": {
+    "_postman_id": "dd9b506b-7e18-459e-a816-c57dde592a37",
+    "name": "Wallywood",
+    "description": "Wallywood API – RESTful API til en webshop med filmplakater.\n\nKør **Auth → Login som ADMIN** først. Tokenen gemmes automatisk og bruges af alle andre requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "refreshToken",
+      "value": ""
+    },
+    {
+      "key": "newUserId",
+      "value": ""
+    },
+    {
+      "key": "newGenreId",
+      "value": ""
+    },
+    {
+      "key": "newPosterId",
+      "value": ""
+    },
+    {
+      "key": "userAccessToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login som ADMIN",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Logger ind som admin (info@webudvikler.dk / password). Gemmer accessToken og refreshToken automatisk, så de andre requests kan bruges som ADMIN.",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "info@webudvikler.dk",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "password",
+                  "type": "text"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const svar = pm.response.json();",
+                  "// Gemmer tokens i collection-variabler, så alle andre requests bruger dem automatisk",
+                  "pm.collectionVariables.set(\"accessToken\", svar.accessToken);",
+                  "pm.collectionVariables.set(\"refreshToken\", svar.refreshToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login som USER",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Logger ind som almindelig bruger (alm@webudvikler.dk / password). Tokenen gemmes i userAccessToken og bruges af 'Delete poster – som USER (403)'.",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "alm@webudvikler.dk",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "password",
+                  "type": "text"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "// Gemmer USER-tokenen i sin EGEN variabel, så den ikke overskriver admin-tokenen",
+                  "pm.collectionVariables.set(\"userAccessToken\", pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login – forkert password (401)",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Test: et forkert password skal give 401 Unauthorized.",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "info@webudvikler.dk",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "forkert",
+                  "type": "text"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh token",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
+            },
+            "description": "BONUS: Giver en ny accessToken ud fra den gemte refreshToken – uden at logge ind igen.",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "refreshToken",
+                  "value": "{{refreshToken}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"accessToken\", pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Logger ud: fjerner refresh tokenen i databasen. Kræver gyldig accessToken.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Login, refresh token (bonus) og logout."
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Get all users",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "description": "Henter alle brugere (uden password). Kræver ADMIN.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get one user",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/users/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "1"
+              ]
+            },
+            "description": "Henter én bruger ud fra id. Kræver ADMIN.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create user",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "description": "Opretter en bruger. Passwordet hashes med bcrypt. Kræver ADMIN.",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "firstname",
+                  "value": "Kristian",
+                  "type": "text"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Nielsen",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "kristian{{$randomInt}}@test.dk",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "test123",
+                  "type": "text"
+                },
+                {
+                  "key": "role",
+                  "value": "USER",
+                  "type": "text"
+                },
+                {
+                  "key": "isActive",
+                  "value": "true",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "// Gemmer det nye id, så Update og Delete bruger den rigtige række",
+                  "pm.collectionVariables.set(\"newUserId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update user",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/users/{{newUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{newUserId}}"
+              ]
+            },
+            "description": "Opdaterer den nyoprettede bruger. Nyt password hashes. Kræver ADMIN.",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "lastname",
+                  "value": "Opdateret",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "nyt123",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete user",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/users/{{newUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{newUserId}}"
+              ]
+            },
+            "description": "Sletter den nyoprettede bruger. Kræver ADMIN.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get all users – uden token (401)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            },
+            "description": "Test: uden token skal man afvises med 401.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "CRUD for brugere. Alle routes kræver ADMIN."
+    },
+    {
+      "name": "Genres",
+      "item": [
+        {
+          "name": "Get all genres",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/genres",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "genres"
+              ]
+            },
+            "description": "Henter alle genrer sorteret alfabetisk. Offentlig.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get one genre",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/genres/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "genres",
+                "1"
+              ]
+            },
+            "description": "Henter én genre ud fra id. Offentlig.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create genre",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/genres",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "genres"
+              ]
+            },
+            "description": "Opretter en genre. Kræver ADMIN.",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "title",
+                  "value": "Anime",
+                  "type": "text"
+                },
+                {
+                  "key": "slug",
+                  "value": "anime-{{$randomInt}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "// Gemmer det nye id, så Update og Delete bruger den rigtige række",
+                  "pm.collectionVariables.set(\"newGenreId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update genre",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/genres/{{newGenreId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "genres",
+                "{{newGenreId}}"
+              ]
+            },
+            "description": "Opdaterer den nyoprettede genre. Kræver ADMIN.",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "title",
+                  "value": "Anime opdateret",
+                  "type": "text"
+                },
+                {
+                  "key": "slug",
+                  "value": "anime-opdateret-{{$randomInt}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete genre",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/genres/{{newGenreId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "genres",
+                "{{newGenreId}}"
+              ]
+            },
+            "description": "Sletter den nyoprettede genre. Kræver ADMIN.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create genre – uden token (401)",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/genres",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "genres"
+              ]
+            },
+            "description": "Test: uden token skal man afvises med 401.",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "title",
+                  "value": "X",
+                  "type": "text"
+                },
+                {
+                  "key": "slug",
+                  "value": "x",
+                  "type": "text"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "CRUD for genrer. GET er offentlig – POST/PUT/DELETE kræver ADMIN."
+    },
+    {
+      "name": "Posters",
+      "item": [
+        {
+          "name": "Get all posters",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/posters",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posters"
+              ]
+            },
+            "description": "Henter alle plakater (udvalgte felter) sorteret efter navn. Offentlig.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get one poster",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/posters/1452",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posters",
+                "1452"
+              ]
+            },
+            "description": "Henter én plakat MED dens genrer (mange-til-mange relation). Offentlig.",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Har genrer\", () => pm.expect(pm.response.json().genres.length).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create poster",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/posters",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posters"
+              ]
+            },
+            "description": "Opretter en plakat og kobler den til genrer via genreIds (fx \"7,9\"). Kræver ADMIN.",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "Test Film",
+                  "type": "text"
+                },
+                {
+                  "key": "slug",
+                  "value": "test-film",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "En testplakat",
+                  "type": "text"
+                },
+                {
+                  "key": "image",
+                  "value": "https://example.com/test.jpg",
+                  "type": "text"
+                },
+                {
+                  "key": "width",
+                  "value": "50",
+                  "type": "text"
+                },
+                {
+                  "key": "height",
+                  "value": "70",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "99.95",
+                  "type": "text"
+                },
+                {
+                  "key": "stock",
+                  "value": "3",
+                  "type": "text"
+                },
+                {
+                  "key": "genreIds",
+                  "value": "7,9",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "// Gemmer det nye id, så Update og Delete bruger den rigtige række",
+                  "pm.collectionVariables.set(\"newPosterId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update poster",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/posters/{{newPosterId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posters",
+                "{{newPosterId}}"
+              ]
+            },
+            "description": "Opdaterer den nyoprettede plakat og skifter dens genrer. Kræver ADMIN.",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "Test Film 2",
+                  "type": "text"
+                },
+                {
+                  "key": "slug",
+                  "value": "test-film-2",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Opdateret",
+                  "type": "text"
+                },
+                {
+                  "key": "image",
+                  "value": "https://example.com/test.jpg",
+                  "type": "text"
+                },
+                {
+                  "key": "width",
+                  "value": "50",
+                  "type": "text"
+                },
+                {
+                  "key": "height",
+                  "value": "70",
+                  "type": "text"
+                },
+                {
+                  "key": "price",
+                  "value": "120",
+                  "type": "text"
+                },
+                {
+                  "key": "stock",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "genreIds",
+                  "value": "1",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete poster",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/posters/{{newPosterId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posters",
+                "{{newPosterId}}"
+              ]
+            },
+            "description": "Sletter den nyoprettede plakat. Genre-koblinger slettes automatisk (cascade). Kræver ADMIN.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete poster – som USER (403)",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/posters/1452",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "posters",
+                "1452"
+              ]
+            },
+            "description": "Test: en USER skal afvises med 403 Forbidden. Bruger tokenen fra 'Login som USER'.",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "CRUD for plakater inkl. relation til genrer. GET er offentlig – POST/PUT/DELETE kræver ADMIN."
+    }
+  ]
+}
