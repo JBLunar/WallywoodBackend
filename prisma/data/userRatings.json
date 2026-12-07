@@ -1,0 +1,8 @@
+[
+  { "userId": 1, "posterId": 1452, "numStars": 5 },
+  { "userId": 1, "posterId": 1456, "numStars": 4 },
+  { "userId": 1, "posterId": 1468, "numStars": 3 },
+  { "userId": 2, "posterId": 1452, "numStars": 4 },
+  { "userId": 2, "posterId": 1471, "numStars": 5 },
+  { "userId": 2, "posterId": 1460, "numStars": 2 }
+]

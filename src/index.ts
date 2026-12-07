@@ -9,6 +9,8 @@ import "dotenv/config";
 import express from "express";
 // cors – lader frontend på en anden adresse hente data fra API'et
 import cors from "cors";
+// Routere
+import { userRoutes } from "./routes/userRoutes.js";
 
 // Hent PORT fra .env – ellers 4000
 const port = process.env.PORT || "4000";
@@ -24,6 +26,9 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 // ---- ROUTES ----
+// Alle bruger-routes ligger under /api/users
+app.use("/api/users", userRoutes);
+
 // Test-route: viser at serveren kører
 app.get("/", (req, res) => {
   res.json({ message: "Velkommen til Wallywood API 🎬" });

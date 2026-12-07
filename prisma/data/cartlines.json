@@ -1,0 +1,7 @@
+[
+  { "userId": 1, "posterId": 1452, "quantity": 1 },
+  { "userId": 1, "posterId": 1456, "quantity": 2 },
+  { "userId": 2, "posterId": 1468, "quantity": 1 },
+  { "userId": 2, "posterId": 1471, "quantity": 3 },
+  { "userId": 2, "posterId": 1478, "quantity": 1 }
+]
